@@ -1,0 +1,268 @@
+
+Inventory_page
+
+
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class Inventory_page {
+
+    private WebDriver driver;
+
+    public Inventory_page(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    // Locators
+    By swagLabHeader = By.xpath("//*[@class='header_label']/child::div[text()='Swag Labs']");
+    By menuBtn = By.id("react-burger-menu-btn");
+    By aboutLink = By.id("about_sidebar_link");
+    By onesieItem = By.id("item_2_title_link");
+    By onesieTitle = By.xpath("//*[contains(text(),'Sauce Labs Onesie')]");
+    By addToCartBtn = By.id("add-to-cart");
+
+    
+    public String getHeaderText() {
+        return driver.findElement(swagLabHeader).getText();
+    }
+
+    public void openMenu() {
+        driver.findElement(menuBtn).click();
+    }
+
+    public void clickAbout() {
+        driver.findElement(aboutLink).click();
+    }
+
+    public void openOnesie() {
+        driver.findElement(onesieItem).click();
+    }
+
+    public String getOnesieTitle() {
+        return driver.findElement(onesieTitle).getText();
+    }
+
+    public void addToCart() {
+        driver.findElement(addToCartBtn).click();
+    }
+}
+
+
+
+Login_page
+
+
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class Login_page{
+	
+		
+	 private final String url = "https://www.saucedemo.com/";
+	
+	 // Locators
+	 private By usernameField = By.id("user-name");
+	 private By passwordField = By.id("password");
+	 private By loginButton   = By.id("login-button");
+	 private By errorMessage  = By.cssSelector("h3[data-test='error']");
+	
+	 private WebDriver driver;
+	
+	
+	 public Login_page(WebDriver driver) { // Browser setup 2 
+		 
+		 this.driver = driver;
+	 
+	 }
+	
+	
+	 public void navigateTo() {
+	
+		 if (!driver.getCurrentUrl().equals(url)) {
+		 
+			 driver.get(url);
+			 
+		 }}
+
+		 // Perform login action
+	
+	 public void login(String username, String password) {
+		
+		 driver.findElement(usernameField).sendKeys(username);
+	
+		 driver.findElement(passwordField).sendKeys(password);
+	 
+		 driver.findElement(loginButton).click();
+	 }
+	 	 
+	 public String getErrorMessage() {
+		 
+		 String erm = driver.findElement(errorMessage).getText();
+		 
+		 return erm;	
+	 
+	 }
+	 
+	 
+	 
+}
+
+
+
+  Inventory method
+
+package test;
+
+import java.time.Duration;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+import pages.Inventory_page;
+import pages.Login_page;
+
+public class Inventory_Test {
+
+    WebDriver driver;
+    Inventory_page inv;
+    Login_page lo;
+
+    @BeforeMethod
+    public void browserSetUp() {
+
+        ChromeOptions opt = new ChromeOptions();
+        opt.addArguments("--disable-notifications", "--incognito");
+
+        driver = new ChromeDriver(opt);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+
+        inv = new Inventory_page(driver);
+        lo = new Login_page(driver);
+    }
+
+    @Test
+    public void headerValidation() {
+
+        lo.navigateTo();
+        lo.login("standard_user", "secret_sauce");
+
+        Assert.assertEquals(inv.getHeaderText(),
+                "Swag Labs",
+                "Header validation failed");
+    }
+
+    @Test
+    public void onesiePlpValidation() {
+
+        lo.navigateTo();
+        lo.login("standard_user", "secret_sauce");
+
+        inv.openOnesie();
+
+        Assert.assertTrue(inv.getOnesieTitle().contains("Onesie"),
+                "Onesie text not present");
+    }
+
+    @AfterMethod
+    public void tearDown() {
+        if (driver != null) {
+            driver.quit();
+        }
+    }
+
+
+
+login method
+
+    package test;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+import pages.Login_page;
+
+public class Login_Test {
+
+	private WebDriver driver; 
+		
+	private Login_page page;
+		
+	@BeforeMethod
+	
+public void browserSetUp() { // Browser Setup 1
+			
+	 driver = new ChromeDriver();
+		
+	 page = new Login_page(driver);
+		 
+	}
+	
+	
+	@Test (priority =0)
+	public void testValidLogin() {
+	
+	 page.navigateTo();
+	
+	 page.login("standard_user", "secret_sauce");
+	 
+	 String expectedUrl= "https://www.saucedemo.com/inventory.html";
+	 
+	 Assert.assertEquals(driver.getCurrentUrl(),expectedUrl,"Login failed: Login Successfull");
+	 	 
+	}	
+		
+	@Test (priority =2)
+	
+	public void invalidCred() {
+
+		page.navigateTo();
+		
+		page.login("Vignesh", "geghju");
+		
+		String ExpectedErr= "Epic sadface: Username and password do not match any user in this service";
+		 
+		Assert.assertEquals(page.getErrorMessage(),ExpectedErr,"Invalid Login success");
+	
+	}
+	
+
+	
+	@AfterMethod	
+	public void tearDown() {
+		
+			if (driver != null) {
+				driver.quit();
+		
+			}
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	}
+	
+	
+	
+	
+	
+}
+}
